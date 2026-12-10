@@ -11,12 +11,24 @@
     inputs:
     inputs.mc-rtc-nix.lib.mkMcRtcModule inputs (
       { lib, ... }:
+      let
+        cppStandards = [
+          "17"
+          "20"
+        ];
+        mkCppOverlay = std: _final: prev: {
+          mc-state-observation = prev.mc-state-observation.overrideAttrs {
+            cmakeFlags = prev.mc-state-observation.cmakeFlags ++ [ "-DCMAKE_CXX_STANDARD=${std}" ];
+          };
+        };
+      in
       {
         mc-rtc-nix = {
           overlays.ccache = inputs.ccache-trigger.value;
         };
 
         flakoboros = {
+          extends = lib.foldl' (acc: std: acc // { "cpp${std}" = mkCppOverlay std; }) { } cppStandards;
           overrideAttrs.mc-state-observation =
             { drv-prev, pkgs-final, ... }:
             {

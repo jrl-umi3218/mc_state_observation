@@ -5,6 +5,7 @@ set(mc_state_observation_HDR
 
 add_library(mc_state_observation SHARED ${mc_state_observation_SRC}
                                         ${mc_state_observation_HDR})
+target_compile_features(mc_state_observation PUBLIC cxx_std_17)
 
 target_link_libraries(mc_state_observation PUBLIC mc_rtc::mc_control)
 install(
@@ -28,6 +29,7 @@ endmacro()
 
 macro(add_so_observer observer_name)
   add_simple_observer(${observer_name})
+  target_compile_features(${observer_name} PUBLIC cxx_std_17)
   target_link_libraries(
     ${observer_name} PUBLIC state-observation::state-observation
                             mc_state_observation)
